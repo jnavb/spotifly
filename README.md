@@ -6,6 +6,28 @@ account).
 
 ![spotifly](demo/spotifly.gif)
 
+## Let an agent do it
+
+Paste this into an agent that can run commands and drive your browser (for example Claude Code
+with Claude in Chrome), while you're logged in to Spotify there:
+
+```text
+Move my Spotify library from my old account to my new one with spotifly
+(https://github.com/jnavb/spotifly).
+
+1. Install uv if it's missing (https://docs.astral.sh/uv/), make sure Python 3.11+ is available,
+   then clone the repo and run `uv tool install -e cli` in it.
+2. In my browser, create a Spotify developer app at https://developer.spotify.com/dashboard:
+   any name and description, "Web API" ticked, redirect URI http://127.0.0.1:8888/callback.
+   Under User Management, add the emails of both accounts (ask me for them). Copy the Client ID.
+3. Run `spotifly export old --json --client-id <id>`. When it prints an `auth_required` event,
+   open its `url` in my browser and log in as my OLD account (ask me to log in if needed).
+4. Run `spotifly import exports/old.json --to new --json`, logging in as my NEW account the same way.
+   Log out of the old account first so the login doesn't pick it.
+5. Exit code 75 means Spotify's daily quota ran out: tell me when it resets (`paused.until`)
+   and run the same command again then. Bare `spotifly --json` shows progress at any time.
+```
+
 ## Install
 
 Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/).

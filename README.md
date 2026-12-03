@@ -9,7 +9,7 @@ account).
 ## Let an agent do it
 
 Paste this into an agent that can run commands and drive your browser (for example Claude Code
-with Claude in Chrome), while you're logged in to Spotify there:
+with Claude in Chrome, or OpenAI Codex), while you're logged in to Spotify there:
 
 ```text
 Move my Spotify library from my old account to my new one with spotifly

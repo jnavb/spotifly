@@ -341,7 +341,7 @@ def played_entry(e, show):
     """An episode with a resume point (finished or started), or None. Spotify has
     no API to mark episodes played, so these are only kept for when it does."""
     rp = e.get("resume_point") or {}
-    if not (rp.get("fully_played") or rp.get("resume_position_ms")):
+    if not e.get("uri") or not (rp.get("fully_played") or rp.get("resume_position_ms")):
         return None
     return {"uri": e["uri"], "name": e["name"], "show": show["name"], "release_date": e.get("release_date"),
             "duration_ms": e.get("duration_ms"), "resume_point": rp}
@@ -416,7 +416,7 @@ def export(profile, out, only=None):
         data["liked"] = [{"uri": i["track"]["uri"], "name": i["track"]["name"],
                           "artists": artists_of(i["track"]), "added_at": i["added_at"],
                           "is_local": i["track"].get("is_local", False)}
-                         for i in c.paged("/me/tracks") if i.get("track")]
+                         for i in c.paged("/me/tracks") if (i.get("track") or {}).get("uri")]
         log(f"  liked songs: {len(data['liked'])}")
     if "albums" in sections:
         data["albums"] = [{"uri": i["album"]["uri"], "name": i["album"]["name"],
@@ -437,13 +437,13 @@ def export(profile, out, only=None):
             {"uri": e["uri"], "name": e["name"], "show": (e.get("show") or {}).get("name"),
              "added_at": i["added_at"], "duration_ms": e.get("duration_ms"),
              "resume_point": e.get("resume_point")}
-            for i in c.paged("/me/episodes") if (e := i.get("episode"))])
+            for i in c.paged("/me/episodes") if (e := i.get("episode")) and e.get("uri")])  # gone ones have no URI
         log(f"  saved episodes: {len(data['episodes'])}")
         write_in_progress(out, data["episodes"])
     if "audiobooks" in sections:
         data["audiobooks"] = optional("saved audiobooks", lambda: [
             {"uri": b["uri"], "name": b["name"], "added_at": i.get("added_at")}
-            for i in c.paged("/me/audiobooks") if (b := i.get("audiobook", i))])
+            for i in c.paged("/me/audiobooks") if (b := i.get("audiobook", i)) and b.get("uri")])
         log(f"  saved audiobooks: {len(data['audiobooks'])}")
 
     if "playlists" in sections:
@@ -460,7 +460,7 @@ def export(profile, out, only=None):
                                "is_local": i.get("is_local", False)}
                               for i in c.paged(f"/playlists/{p['id']}/items",
                                                {"additional_types": "track,episode"})
-                              if i.get("item")]
+                              if (i.get("item") or {}).get("uri")]
             data["playlists"].append(entry)
             log(f"  playlist '{p['name']}': {len(entry['items'])} items")
         log(f"  own playlists: {len(data['playlists'])}, followed playlists: {len(data['followed_playlists'])}")
@@ -509,7 +509,8 @@ class Importer:
     # What each kind still has to do, as lists of request batches.
 
     def library_items(self, kind):
-        items = [i for i in self.data.get(kind, []) if not i.get("is_local")]  # older exports lack some kinds
+        # Older exports lack some kinds, and may hold items Spotify no longer has (no URI).
+        items = [i for i in self.data.get(kind, []) if i.get("uri") and not i.get("is_local")]
         if items and "added_at" in items[0]:  # audiobooks may come without one
             items = sorted(items, key=lambda i: i["added_at"] or "")
         return self.take(items)
@@ -526,7 +527,8 @@ class Importer:
         return list(chunks(todo, LIBRARY_BATCH))
 
     def playlist_items(self, p):
-        return [i for i in p["items"] if not i["is_local"] and not i["uri"].startswith("spotify:local:")]
+        return [i for i in p["items"]
+                if i.get("uri") and not i["is_local"] and not i["uri"].startswith("spotify:local:")]
 
     def playlist_cost(self, p):
         st = self.state["playlists"].get(p["id"], {})
@@ -571,7 +573,9 @@ class Importer:
         total = len(self.library_items(kind))
         done = self.state["saved"].get(kind, 0)
         batches = self.library_batches(kind)
-        log(f"{kind}: {total} total, {done} done, {total - done} to save in {len(batches)} requests")
+        gone = sum(1 for i in self.data.get(kind, []) if not i.get("uri"))
+        log(f"{kind}: {total} total, {done} done, {total - done} to save in {len(batches)} requests"
+            + (f" ({gone} no longer on Spotify, skipped)" if gone else ""))
         if self.dry_run or not batches:
             return
         failures, last = [0], 0.0

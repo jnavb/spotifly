@@ -1,9 +1,31 @@
 [project]
 name = "spotifly"
 version = "0.1.0"
-description = "Move a Spotify library between accounts: spotifly export, spotifly import."
+description = "Transfer your Spotify library to another account: liked songs, playlists, albums, artists, podcasts, audiobooks."
+readme = "README.md"
+license = "MIT"
+keywords = [
+  "spotify", "spotify-api", "spotify-cli", "transfer", "migrate", "migration", "account",
+  "liked-songs", "playlists", "podcasts", "audiobooks", "library", "backup", "export", "import",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Sound/Audio",
+  "Topic :: Utilities",
+]
 requires-python = ">=3.11"
 dependencies = ["rich>=13.7", "typer>=0.12"]
+
+[project.urls]
+Homepage = "https://github.com/jnavb/spotifly"
+Repository = "https://github.com/jnavb/spotifly"
+Issues = "https://github.com/jnavb/spotifly/issues"
 
 [project.scripts]
 spotifly = "spotifly.app:main"

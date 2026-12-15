@@ -1,10 +1,37 @@
 # spotifly
 
-Move a Spotify library from one account to another: liked songs, albums, artists, podcasts and
-saved episodes, audiobooks, followed playlists, and your own playlists (recreated in the new
-account).
+**Transfer your Spotify library to another account.** spotifly is a free, open-source
+command-line tool that copies liked songs, playlists, albums, followed artists, podcasts, saved
+episodes and audiobooks from an old Spotify account to a new one, through the official Spotify
+Web API.
 
-![spotifly](demo/spotifly.gif)
+![spotifly exporting a Spotify library from one account and importing it into another](demo/spotifly.gif)
+
+- **Keeps the order** of liked songs and saved episodes.
+- **Recreates your own playlists** (name, description, public or collaborative, tracks) and
+  re-follows the ones you follow.
+- **Runs on your machine** with your own Spotify developer app. No third-party service gets
+  your login, and no client secret is needed.
+- **Resumes by itself** across Spotify's daily API quota, and never adds anything twice.
+- **Only adds**: the old account is read, never changed.
+- **Works with AI agents**: a JSON mode and a ready-made prompt for Claude Code or Codex.
+
+Spotify has no self-service way to merge two accounts or copy a library between them. spotifly
+is for when you start a new account (new email, leaving a Facebook login, moving country,
+splitting a shared account, joining a Family or Duo plan) and want your music to come with you.
+
+## What gets moved
+
+| From the old account | In the new account |
+|---|---|
+| Liked songs | Saved in the same order |
+| Your own playlists | Recreated with the same tracks |
+| Followed playlists | Followed |
+| Saved albums | Saved |
+| Followed artists | Followed |
+| Podcasts (shows) | Followed |
+| Saved episodes | Saved in the same order |
+| Audiobooks | Saved |
 
 ## Let an agent do it
 
@@ -84,6 +111,31 @@ standard library:
 ./spotify_migrate.py export old
 ./spotify_migrate.py import new exports/old.json
 ```
+
+## FAQ
+
+**Does it keep the order of my liked songs?**
+Yes. Liked songs and saved episodes are saved oldest first, mostly one per request, so the new
+account lists them in the same order.
+
+**Does it change or delete anything in the old account?**
+No. The export only reads the old account, and the import only adds to the new one.
+
+**What doesn't get moved?**
+Listening history, recommendations, the followers of your playlists, and where you stopped in a
+podcast episode. Spotify's API can't write those. Half-listened episodes are listed in a text
+file so you can resume them by hand.
+
+**Why can it take days?**
+Spotify gives apps in development mode roughly 1,000 requests a day. spotifly waits for the
+reset and continues, so you can leave it running or come back later.
+
+**Is it safe to stop halfway?**
+Yes. Progress is saved after every batch, and the same command continues where it stopped.
+
+**Is my login sent anywhere?**
+Only to Spotify. You log in on Spotify's own page in your browser; spotifly keeps the resulting
+token in `~/.config/spoti-migratio/` on your machine.
 
 ## License
 

@@ -1,7 +1,8 @@
 # spotifly
 
-Move a Spotify library (liked songs, albums, artists, podcasts and saved episodes, audiobooks,
-playlists) from one account to another.
+Transfer a Spotify library (liked songs, playlists, albums, artists, podcasts and saved
+episodes, audiobooks) from one account to another. Full guide:
+[github.com/jnavb/spotifly](https://github.com/jnavb/spotifly).
 
 ```sh
 spotifly                                   # status: accounts, exports, imports, quota, next step
